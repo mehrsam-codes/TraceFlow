@@ -19,7 +19,7 @@ class Tracer:
             config:TraceFlowConfig,
             storage:MemoryStorage,
             ):
-        self._conifg = config
+        self._config = config
         self._storage = storage
     
     def trace(self, func: Callable[P, R]) -> Callable[P, R]:
@@ -32,6 +32,8 @@ class Tracer:
             started_at = datetime.now(timezone.utc)
             start_time = perf_counter_ns()
 
+            exception_message = None
+            
             try:
                 result = func(*args, **kwargs)
                 status = "success"
@@ -51,6 +53,17 @@ class Tracer:
 
             finally:
                 duration_ns = perf_counter_ns() - start_time
+                event = ExecutionEvent(
+                    event_id=uuid4(),
+                    function_name=func.__qualname__,
+                    module_name=func.__module__,
+                    status=status,
+                    duration_ns=duration_ns,
+                    started_at=started_at,
+                    exception_type=exception_type,
+                    exception_message=exception_message,
+                )
 
+                self._storage.add_event(event)
 
         return wrapper
