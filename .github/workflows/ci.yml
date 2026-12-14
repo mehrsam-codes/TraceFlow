@@ -2,7 +2,7 @@ name: TraceFlow CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "dev"]
 
   pull_request:
     branches: ["main"]
@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.12", "3.13"]
 
