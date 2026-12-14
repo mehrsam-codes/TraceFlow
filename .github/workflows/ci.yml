@@ -34,5 +34,7 @@ jobs:
           pip install pytest
 
       - name: Run Tests
+        env:
+          PYTHONPATH: TraceFlow/src
         run: |
-          python -m pytest -v
+          python -m pytest -v TraceFlow/tests
