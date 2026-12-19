@@ -6,7 +6,6 @@ from uuid import UUID
 
 @dataclass(frozen=True, slots=True)
 class ExecutionEvent:
-
     event_id: UUID
 
     function_name: str

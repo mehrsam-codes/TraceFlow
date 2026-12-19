@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 from functools import wraps
 from time import perf_counter_ns
@@ -13,15 +12,16 @@ from traceflow.storage.memory import MemoryStorage
 P = ParamSpec("P")
 R = TypeVar("R")
 
+
 class Tracer:
     def __init__(
-            self,
-            config:TraceFlowConfig,
-            storage:MemoryStorage,
-            ):
+        self,
+        config: TraceFlowConfig,
+        storage: MemoryStorage,
+    ):
         self._config = config
         self._storage = storage
-    
+
     def trace(self, func: Callable[P, R]) -> Callable[P, R]:
 
         @wraps(func)
@@ -33,12 +33,12 @@ class Tracer:
             start_time = perf_counter_ns()
 
             exception_message = None
-            
+
             try:
                 result = func(*args, **kwargs)
                 status = "success"
-                exception_type = None
-                exception_message = None
+                exception_type = "ok"
+                exception_message = "success"
 
                 return result
 
