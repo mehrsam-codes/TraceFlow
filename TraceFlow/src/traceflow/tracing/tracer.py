@@ -1,13 +1,13 @@
+from collections.abc import Callable
 from datetime import datetime, timezone
 from functools import wraps
 from time import perf_counter_ns
-from typing import Callable, ParamSpec, TypeVar
+from typing import ParamSpec, TypeVar
 from uuid import uuid4
 
 from traceflow.config import TraceFlowConfig
 from traceflow.events import ExecutionEvent
 from traceflow.storage.memory import MemoryStorage
-
 
 P = ParamSpec("P")
 R = TypeVar("R")

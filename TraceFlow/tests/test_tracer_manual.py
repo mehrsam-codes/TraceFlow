@@ -1,7 +1,8 @@
+import pytest
+
 from traceflow.config import TraceFlowConfig
 from traceflow.storage.memory import MemoryStorage
 from traceflow.tracing.tracer import Tracer
-import pytest
 
 
 def test_tracer_error():
