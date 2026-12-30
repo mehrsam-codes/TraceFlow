@@ -1,7 +1,8 @@
+import pytest
+
 from traceflow.config import TraceFlowConfig
 from traceflow.storage.memory import MemoryStorage
 from traceflow.tracing.tracer import Tracer
-import pytest
 
 
 def test_tracer_error():
@@ -39,5 +40,34 @@ def test_tracer_success():
     calculate()
     events = storage.get_events()
     for i in events:
-        assert i.exception_type == "ok"
-        assert i.exception_message == "success"
+        assert i.exception_type == None
+        assert i.exception_message == None
+
+
+def test_tracer_first_func_error():
+    config = TraceFlowConfig()
+    storage = MemoryStorage(config)
+    tracer = Tracer(config, storage)
+
+    @tracer.trace
+    def zero_div():
+        return 10 / 0
+
+    pytest.raises(ZeroDivisionError)
+
+
+def test_tracer_preserves_original_exception_when_storage_fails():
+    class BrokenStorage:
+        def add_event(self, event):
+            raise RuntimeError("Error in storage!")
+
+    config = TraceFlowConfig()
+    storage = BrokenStorage()
+    tracer = Tracer(config, storage)
+
+    @tracer.trace
+    def divide():
+        return 10 / 0
+
+    with pytest.raises(ZeroDivisionError):
+        divide()

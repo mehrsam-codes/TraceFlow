@@ -1,13 +1,13 @@
+from collections.abc import Callable
 from datetime import datetime, timezone
 from functools import wraps
 from time import perf_counter_ns
-from typing import Callable, ParamSpec, TypeVar
+from typing import ParamSpec, TypeVar
 from uuid import uuid4
 
 from traceflow.config import TraceFlowConfig
 from traceflow.events import ExecutionEvent
 from traceflow.storage.memory import MemoryStorage
-
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -33,18 +33,18 @@ class Tracer:
             start_time = perf_counter_ns()
 
             exception_message = None
-
+            exception_type = None
+            status = "success"
+            function_failed = False
             try:
                 result = func(*args, **kwargs)
                 status = "success"
-                exception_type = "ok"
-                exception_message = "success"
-
                 return result
 
-            except Exception as exc:
+            except BaseException as exc:
                 status = "error"
                 exception_type = type(exc).__name__
+                function_failed = True
 
                 if self._config.capture_exception_message:
                     exception_message = str(exc)
@@ -63,7 +63,12 @@ class Tracer:
                     exception_type=exception_type,
                     exception_message=exception_message,
                 )
-
-                self._storage.add_event(event)
+                try:
+                    self._storage.add_event(event)
+                except Exception:
+                    if function_failed:
+                        pass
+                    else:
+                        raise
 
         return wrapper

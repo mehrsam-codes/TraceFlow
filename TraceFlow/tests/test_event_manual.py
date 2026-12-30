@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from uuid import uuid4, UUID
+from uuid import UUID, uuid4
 
 from traceflow.events import ExecutionEvent
 
