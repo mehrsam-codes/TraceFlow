@@ -40,8 +40,8 @@ def test_tracer_success():
     calculate()
     events = storage.get_events()
     for i in events:
-        assert i.exception_type == None
-        assert i.exception_message == None
+        assert i.exception_type is None
+        assert i.exception_message is None
 
 
 def test_tracer_first_func_error():
